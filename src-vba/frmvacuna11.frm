@@ -58,6 +58,10 @@ End Sub
 Private Sub btnguardar_Click()
     Dim ws As Worksheet
     Set ws = Sheets("vacunas")
+    If VacunaDuplicada(ws, txtnombrevacuna.Text, txtespecie.Text) Then
+        MsgBox "Esa vacuna ya está registrada para esa especie.", vbExclamation
+        Exit Sub
+    End If
     Dim fila As Long
     fila = ws.Cells(ws.Rows.Count, 1).End(xlUp).Row + 1
 
@@ -159,18 +163,18 @@ Private Sub btneliminar_Click()
     Set ws = Sheets("vacunas")
 
     If lstvacunas.ListIndex = -1 Then
-        MsgBox "Selecciona una vacuna de la lista para eliminar.", "SELECCIONAR", vbExclamation
+        MsgBox "Selecciona una vacuna de la lista para eliminar.", vbExclamation, "SELECCIONAR"
         Exit Sub
     End If
 
-    If MsgBox("¿Seguro que deseas eliminar esta vacuna?", "ELIMINAR", vbYesNo + vbQuestion) = vbNo Then
+    If MsgBox("¿Seguro que deseas eliminar esta vacuna?", vbYesNo + vbQuestion, "ELIMINAR") = vbNo Then
         Exit Sub
     End If
 
     filaSeleccionada = lstvacunas.ListIndex + 2
     ws.Rows(filaSeleccionada).Delete
 
-    MsgBox "Vacuna eliminada correctamente.", "ELIMINAR", vbInformation
+    MsgBox "Vacuna eliminada correctamente.", vbInformation, "ELIMINAR"
 
     Call CargarListBox
     Call btnlimpiar_Click
@@ -198,3 +202,14 @@ Private Sub btncapturar_Click()
 
     MsgBox "Datos capturados. Ahora presiona GUARDAR.", vbInformation
 End Sub
+Private Function VacunaDuplicada(ws As Worksheet, nombre As String, especie As String) As Boolean
+    Dim i As Long
+    For i = 2 To ws.Cells(ws.Rows.Count, 1).End(xlUp).Row
+        If LCase(Trim(ws.Cells(i, 2).Value)) = LCase(Trim(nombre)) And _
+           LCase(Trim(ws.Cells(i, 3).Value)) = LCase(Trim(especie)) Then
+            VacunaDuplicada = True
+            Exit Function
+        End If
+    Next i
+End Function
+

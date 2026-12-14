@@ -46,6 +46,10 @@ End Sub
 Private Sub btnguardar_Click()
     Dim ws As Worksheet
     Set ws = Sheets("Duenos")
+    If Not TelefonoValido(txttelefono.Text) Then
+        MsgBox "Teléfono no válido. Escribe 10 dígitos, solo números.", vbExclamation
+        Exit Sub
+    End If
     Dim fila As Long
     fila = ws.Cells(ws.Rows.Count, 1).End(xlUp).Row + 1
 
@@ -186,3 +190,6 @@ Private Sub btncaptrar_Click()
 
     MsgBox "Datos capturados. Ahora presiona GUARDAR.", vbInformation
 End Sub
+Private Function TelefonoValido(txt As String) As Boolean
+    TelefonoValido = (txt Like "##########")
+End Function

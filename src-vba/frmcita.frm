@@ -104,6 +104,15 @@ Private Sub btnguardar_Click()
     End If
     If cmbveterinario.ListIndex = -1 Then
         MsgBox "Selecciona un veterinario.", vbExclamation
+    
+        Exit Sub
+    End If
+    If Not FechaValida(txtfechacita.Text) Then
+        MsgBox "Fecha no válida. Usa el formato dd/mm/aaaa.", vbExclamation
+        Exit Sub
+    End If
+    If Not HoraValida(txthoracita.Text) Then
+        MsgBox "Hora no válida. Usa el formato hh:mm (00:00 a 23:59).", vbExclamation
         Exit Sub
     End If
 
@@ -112,7 +121,7 @@ Private Sub btnguardar_Click()
     idDueno = Split(cmbdueno.Value, " - ")(0)
     idVet = Split(cmbveterinario.Value, " - ")(0)
 
-    ws.Cells(fila, 1).Value = txtid.Text
+    ws.Cells(fila, 1).Value = SiguienteID(ws)
     ws.Cells(fila, 2).Value = idMascota
     ws.Cells(fila, 3).Value = idDueno
     ws.Cells(fila, 4).Value = idVet
@@ -301,3 +310,30 @@ Private Sub btncapturar_Click()
 
     MsgBox "Ahora selecciona mascota, dueño, veterinario y estado, luego presiona GUARDAR.", vbInformation
 End Sub
+Private Function FechaValida(txt As String) As Boolean
+    Dim d As Long, m As Long, a As Long
+    FechaValida = False
+    If Not txt Like "##/##/####" Then Exit Function
+    d = CLng(Mid(txt, 1, 2))
+    m = CLng(Mid(txt, 4, 2))
+    a = CLng(Mid(txt, 7, 4))
+    If m < 1 Or m > 12 Or a < 2000 Or a > 2100 Then Exit Function
+    If d < 1 Or d > Day(DateSerial(a, m + 1, 0)) Then Exit Function
+    FechaValida = True
+End Function
+
+Private Function HoraValida(txt As String) As Boolean
+    HoraValida = False
+    If Not txt Like "##:##" Then Exit Function
+    If CLng(Left(txt, 2)) > 23 Then Exit Function
+    If CLng(Right(txt, 2)) > 59 Then Exit Function
+    HoraValida = True
+End Function
+
+Private Function SiguienteID(ws As Worksheet) As Long
+    Dim i As Long, mx As Double
+    For i = 2 To ws.Cells(ws.Rows.Count, 1).End(xlUp).Row
+        If Val(ws.Cells(i, 1).Value) > mx Then mx = Val(ws.Cells(i, 1).Value)
+    Next i
+    SiguienteID = mx + 1
+End Function
